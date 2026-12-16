@@ -1,0 +1,21 @@
+---
+// the page's column: centred, as wide as the layout allows, with the gutter on both sides
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'div'> {
+	as?: 'div' | 'ol'
+}
+
+const { as: Tag = 'div', class: className, ...rest } = Astro.props
+---
+
+<Tag class:list={['container', className]} {...rest}>
+	<slot />
+</Tag>
+
+<style lang="scss">
+	.container {
+		width: min(var(--wrap), 100% - 2 * var(--gutter));
+		margin-inline: auto;
+	}
+</style>

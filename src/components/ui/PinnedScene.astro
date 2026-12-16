@@ -1,0 +1,63 @@
+---
+// a scene pinned under the navigation bar for as long as it scrolls: `--p` goes from 0 to 1 over that way.
+// `centered` puts the content on a stage in the middle of the screen and keeps the usual distances around it
+import type { HTMLAttributes } from 'astro/types'
+import { NAV_HEIGHT, PINNED_MIN_HEIGHT, rem } from '@/config'
+
+interface Props extends HTMLAttributes<'div'> {
+	// one more media condition for the scene to be pinned
+	media?: string
+	centered?: boolean
+}
+
+const { media, centered = false, class: className, ...rest } = Astro.props
+const high = `(height >= ${rem(PINNED_MIN_HEIGHT)})`
+---
+
+<div
+	class:list={['pinned', { centered }, className]}
+	data-nemesia="scene"
+	data-option-media={media ? `${media} and ${high}` : high}
+	data-option-from={`start ${NAV_HEIGHT}px`}
+	data-option-to="end end"
+	{...rest}
+>
+	<div class="pin">
+		{centered ? (
+			<div class="stage" data-ref="sized" data-size="stage">
+				<slot />
+			</div>
+		) : (
+			<slot />
+		)}
+	</div>
+</div>
+
+<style lang="scss">
+	.pinned.live > .pin {
+		position: sticky;
+		top: var(--nav);
+		height: calc(100svh - var(--nav));
+	}
+
+	.centered {
+		&:not(.live) {
+			margin-top: var(--head-gap);
+		}
+
+		// `--stage` is the stage's height, `--slack` the free room on each side of it. the scene
+		// overlaps its neighbours by that room, so only the stage takes clicks
+		&.live {
+			--slack: max(0px, (100svh - var(--nav) - var(--stage, 0px)) / 2);
+
+			margin-block: calc(var(--head-gap) - var(--slack)) calc(-1 * var(--overlap, var(--slack)));
+			pointer-events: none;
+
+			.stage {
+				position: relative;
+				top: var(--slack);
+				pointer-events: auto;
+			}
+		}
+	}
+</style>

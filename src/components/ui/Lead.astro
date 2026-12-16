@@ -1,0 +1,20 @@
+---
+// the paragraph that follows a heading and says the same thing at length
+import type { HTMLAttributes } from 'astro/types'
+
+type Props = HTMLAttributes<'p'>
+
+const { class: className, ...rest } = Astro.props
+---
+
+<p class:list={['lead', className]} {...rest}>
+	<slot />
+</p>
+
+<style lang="scss">
+	.lead {
+		color: var(--muted);
+		font-size: var(--t-lead);
+		line-height: 1.55;
+	}
+</style>

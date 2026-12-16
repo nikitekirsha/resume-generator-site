@@ -1,0 +1,56 @@
+---
+// an app screenshot as responsive AVIF with a WebP fallback, shown as it is in src/assets/shots. With
+// `framed` it has a window's frame: a border, round corners and a shadow
+import { Picture } from 'astro:assets'
+import type { HTMLAttributes } from 'astro/types'
+import type { IShot } from '@/data/content'
+import { SHOT_QUALITY, SHOT_WIDTHS, shotFile } from '@/data/images'
+
+interface Props extends HTMLAttributes<'div'> {
+	shot: IShot
+	// the image's displayed width for the browser to pick a file: a `sizes` value
+	sizes: string
+	framed?: boolean
+	// the first screen's image: loaded at once and before other images
+	eager?: boolean
+}
+
+const { shot, sizes, framed = false, eager = false, class: className, ...rest } = Astro.props
+---
+
+<div class:list={['shot', { framed }, className]} {...rest}>
+	<Picture
+		src={shotFile(shot.name)}
+		alt={shot.alt}
+		widths={SHOT_WIDTHS}
+		sizes={sizes}
+		formats={['avif']}
+		fallbackFormat="webp"
+		quality={SHOT_QUALITY}
+		loading={eager ? 'eager' : 'lazy'}
+		decoding={eager ? 'sync' : 'async'}
+		fetchpriority={eager ? 'high' : 'auto'}
+	/>
+</div>
+
+<style lang="scss">
+	.shot {
+		:global(picture) {
+			display: block;
+		}
+
+		:global(img) {
+			width: 100%;
+		}
+	}
+
+	.framed {
+		overflow: hidden;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--r-l);
+		background: var(--surface);
+		box-shadow:
+			var(--shadow-float),
+			0 0 0 1px rgb(0 0 0 / 40%);
+	}
+</style>

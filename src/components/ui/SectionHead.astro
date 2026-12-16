@@ -1,0 +1,39 @@
+---
+// a section's heading, with a lead under it or, when `split`, beside it. It comes up as it scrolls into view
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'div'> {
+	// the heading on the left and the lead on the right, over the whole width
+	split?: boolean
+}
+
+const { split = false, class: className, ...rest } = Astro.props
+---
+
+<div class:list={['head', { split }, className]} data-nemesia="scene" data-option-to="start 66%" {...rest}>
+	<slot />
+</div>
+
+<style lang="scss">
+	@use '../../styles/mixins/media' as media;
+
+	.head {
+		display: grid;
+		gap: 1rem;
+		max-width: 45rem;
+
+		&.live {
+			opacity: var(--p);
+			transform: translateY(calc((1 - var(--p)) * 2.5rem));
+		}
+	}
+
+	@include media.media-up(lg) {
+		.split {
+			grid-template-columns: 7fr 5fr;
+			column-gap: var(--gap-l);
+			align-items: end;
+			max-width: none;
+		}
+	}
+</style>

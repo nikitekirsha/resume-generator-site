@@ -1,0 +1,80 @@
+---
+// a button in two sizes and two looks. With `href` it is a link, without it a button. A script may switch
+// the look later with the classes `primary` and `small`
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'a'> {
+	primary?: boolean
+	small?: boolean
+}
+
+const { href, primary = false, small = false, class: className, ...rest } = Astro.props
+const classes = ['button', { primary, small }, className]
+---
+
+{href ? (
+	<a class:list={classes} href={href} {...rest}>
+		<slot />
+	</a>
+) : (
+	<button class:list={classes} type="button" {...(rest as HTMLAttributes<'button'>)}>
+		<slot />
+	</button>
+)}
+
+<style lang="scss">
+	@use '../../styles/mixins/hover' as hover;
+
+	.button {
+		--icon-size: 1.125rem;
+
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		height: 3rem;
+		padding: 0 1.5rem;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--r-m);
+		color: var(--text);
+		font-weight: 500;
+		font-size: var(--t-small);
+		white-space: nowrap;
+		cursor: pointer;
+		transition:
+			background 0.2s,
+			border-color 0.2s,
+			transform 0.2s var(--ease);
+
+		/* states */
+
+		@include hover.hover {
+			background: rgb(255 255 255 / 6%);
+			border-color: rgb(255 255 255 / 24%);
+		}
+
+		&:active {
+			transform: scale(0.98);
+		}
+
+		/* looks */
+
+		&.primary {
+			background: var(--accent);
+			border-color: transparent;
+			color: #fff;
+
+			@include hover.hover {
+				background: color-mix(in srgb, var(--accent), #fff 12%);
+			}
+		}
+
+		/* sizes */
+
+		&.small {
+			height: 2.25rem;
+			padding: 0 1rem;
+			border-radius: var(--r-s);
+		}
+	}
+</style>

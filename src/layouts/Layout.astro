@@ -1,0 +1,76 @@
+---
+// the document around every page: head with meta tags, fonts and styles
+import '@/styles/main.scss'
+import interBold from '@/assets/fonts/Inter-Bold.woff2?url'
+import interMedium from '@/assets/fonts/Inter-Medium.woff2?url'
+import interRegular from '@/assets/fonts/Inter-Regular.woff2?url'
+import gelasioBoldItalic from '@/assets/fonts/Gelasio-BoldItalic.woff2?url'
+import { BASE, NAV_HEIGHT, rem } from '@/config'
+import { OG_IMAGE } from '@/data/seo'
+
+interface Props {
+	title: string
+	description: string
+	// pages that are not meant to be found, like the 404, set this
+	noindex?: boolean
+}
+
+const { title, description, noindex = false } = Astro.props
+const home = new URL(BASE, Astro.site)
+const canonical = new URL(Astro.url.pathname, Astro.site)
+// the image shared links show
+const ogImage = new URL(OG_IMAGE, home)
+const firstScreenFonts = [interRegular, interMedium, interBold, gelasioBoldItalic]
+---
+
+<!doctype html>
+<html lang="en" style={`--nav:${rem(NAV_HEIGHT)}`}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+		<meta name="theme-color" content="#0c0c0f" />
+		<meta name="color-scheme" content="dark" />
+		<link rel="icon" type="image/png" sizes="32x32" href={`${BASE}favicon-32.png`} />
+		<link rel="icon" type="image/png" sizes="256x256" href={`${BASE}icon.png`} />
+		<link rel="apple-touch-icon" href={`${BASE}apple-touch-icon.png`} />
+		<link rel="sitemap" href={`${BASE}sitemap.xml`} />
+		{firstScreenFonts.map((href) => (
+			<link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+		))}
+
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Resume Generator" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={noindex ? home : canonical} />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta
+			property="og:image:alt"
+			content="Resume Generator: the resume builder you hand to your AI agent, with the editor open"
+		/>
+		<meta
+			name="twitter:image:alt"
+			content="Resume Generator: the resume builder you hand to your AI agent, with the editor open"
+		/>
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImage} />
+
+		<slot name="head" />
+		<script is:inline>
+			document.documentElement.classList.add('js')
+		</script>
+	</head>
+	<body>
+		<slot />
+		<script>
+			import '@/scripts/main'
+		</script>
+	</body>
+</html>
