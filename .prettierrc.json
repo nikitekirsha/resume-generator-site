@@ -1,0 +1,15 @@
+{
+  "useTabs": true,
+  "singleQuote": true,
+  "semi": false,
+  "trailingComma": "none",
+  "arrowParens": "always",
+  "quoteProps": "preserve",
+  "printWidth": 120,
+  "proseWrap": "preserve",
+  "plugins": ["prettier-plugin-astro"],
+  "overrides": [
+    { "files": "*.astro", "options": { "parser": "astro" } },
+    { "files": ["*.json", "*.yml", "*.md"], "options": { "useTabs": false } }
+  ]
+}
