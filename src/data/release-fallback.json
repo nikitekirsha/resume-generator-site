@@ -1,0 +1,27 @@
+{
+  "version": "0.6.0",
+  "url": "https://github.com/nikitekirsha/resume-generator/releases/tag/v0.6.0",
+  "stars": 0,
+  "assets": {
+    "mac": {
+      "name": "Resume-Generator-0.6.0-macos.dmg",
+      "url": "https://github.com/nikitekirsha/resume-generator/releases/download/v0.6.0/Resume-Generator-0.6.0-macos.dmg",
+      "size": 60427241
+    },
+    "winSetup": {
+      "name": "Resume-Generator-0.6.0-windows-setup.exe",
+      "url": "https://github.com/nikitekirsha/resume-generator/releases/download/v0.6.0/Resume-Generator-0.6.0-windows-setup.exe",
+      "size": 20832498
+    },
+    "winPortable": {
+      "name": "Resume-Generator-0.6.0-windows-portable.zip",
+      "url": "https://github.com/nikitekirsha/resume-generator/releases/download/v0.6.0/Resume-Generator-0.6.0-windows-portable.zip",
+      "size": 30416761
+    },
+    "linux": {
+      "name": "Resume-Generator-0.6.0-linux-x86_64.AppImage",
+      "url": "https://github.com/nikitekirsha/resume-generator/releases/download/v0.6.0/Resume-Generator-0.6.0-linux-x86_64.AppImage",
+      "size": 33786360
+    }
+  }
+}
