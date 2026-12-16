@@ -120,6 +120,7 @@ const terms = agentTerms.flatMap(({ text, accent = false }) => text.split(' ').m
 
 	.show {
 		min-width: 0;
+		max-width: 100%;
 	}
 
 	// the limits of the server in large type. with motion the words start dim and light up one
@@ -266,6 +267,8 @@ const terms = agentTerms.flatMap(({ text, accent = false }) => text.split(' ').m
 			.beats {
 				position: relative;
 				display: grid;
+				// one column as wide as the screen allows, whatever the widest panel asks for
+				grid-template-columns: minmax(0, 1fr);
 
 				&::before {
 					content: '';
