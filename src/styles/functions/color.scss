@@ -1,0 +1,6 @@
+@use 'sass:string';
+
+// a colour seen through: `$share` of it over nothing
+@function alpha($color, $share) {
+	@return string.unquote('color-mix(in srgb, #{$color} #{$share}, transparent)');
+}

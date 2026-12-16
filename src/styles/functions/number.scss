@@ -1,0 +1,18 @@
+@use 'sass:string';
+
+// a length divided by a length, as a plain number. css cannot divide one length by another yet,
+// so the ratio is taken as the tangent of the angle between them.
+// an argument that is itself a sum goes in as calc(): sass would glue a bare `a - b` together
+@function ratio($length, $by) {
+	@return string.unquote('tan(atan2(#{$length}, #{$by}))');
+}
+
+// a number from 0 to 1 eased at both ends
+@function smooth($share) {
+	@return string.unquote('calc(#{$share} * #{$share} * (3 - 2 * #{$share}))');
+}
+
+// a number without its sign
+@function magnitude($number) {
+	@return string.unquote('max(#{$number}, -1 * #{$number})');
+}

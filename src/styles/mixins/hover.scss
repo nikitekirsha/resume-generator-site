@@ -1,0 +1,8 @@
+// hover only where there is a pointer that hovers: a finger leaves it stuck
+@mixin hover {
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			@content;
+		}
+	}
+}

@@ -1,0 +1,31 @@
+// the fonts are subsets with the characters an English page needs. their licenses sit next to the
+// files in src/assets/fonts
+
+@font-face {
+	font-family: Inter;
+	src: url('../assets/fonts/Inter-Regular.woff2') format('woff2');
+	font-weight: 400;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: Inter;
+	src: url('../assets/fonts/Inter-Medium.woff2') format('woff2');
+	font-weight: 500;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: Inter;
+	src: url('../assets/fonts/Inter-Bold.woff2') format('woff2');
+	font-weight: 700;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: Gelasio;
+	src: url('../assets/fonts/Gelasio-BoldItalic.woff2') format('woff2');
+	font-style: italic;
+	font-weight: 700;
+	font-display: swap;
+}

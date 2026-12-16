@@ -1,0 +1,8 @@
+// the page's own stylesheet: only what belongs to no component
+
+/* libs */
+@use 'the-new-css-reset/css/reset.css';
+
+/* styles */
+@use './fonts';
+@use './base';

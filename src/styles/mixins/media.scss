@@ -1,0 +1,30 @@
+@use 'sass:map';
+@use '../config' as config;
+
+@function size($breakpoint) {
+	$size: map.get(config.$breakpoints, $breakpoint);
+
+	@if not $size {
+		@error 'unknown breakpoint `#{$breakpoint}`';
+	}
+
+	@return $size;
+}
+
+@mixin media-up($breakpoint) {
+	@media (width >= size($breakpoint)) {
+		@content;
+	}
+}
+
+@mixin media-down($breakpoint) {
+	@media (width < size($breakpoint)) {
+		@content;
+	}
+}
+
+@mixin media-between($low, $high) {
+	@media (size($low) <= width < size($high)) {
+		@content;
+	}
+}
