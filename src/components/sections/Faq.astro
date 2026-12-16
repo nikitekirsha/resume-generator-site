@@ -1,0 +1,100 @@
+---
+// short answers to the questions people ask first; the first one starts open
+import { faq } from '@/data/content'
+import Container from '@/components/ui/Container.astro'
+import Section from '@/components/ui/Section.astro'
+import SectionHead from '@/components/ui/SectionHead.astro'
+---
+
+<Section id="faq">
+	<Container class="faq">
+		<SectionHead>
+			<h2>Short answers</h2>
+		</SectionHead>
+		<div class="rows" data-nemesia="scene" data-option-to="start 40%">
+			{faq.map((item, index) => (
+				<div class="row" style={`--i:${index}`}>
+					<details open={index === 0} data-nemesia="faq-item">
+						<summary data-ref="summary">
+							<h3>{item.question}</h3>
+						</summary>
+						<p>{item.answer}</p>
+					</details>
+				</div>
+			))}
+		</div>
+	</Container>
+</Section>
+
+<style lang="scss">
+	@use '../../styles/mixins/media' as media;
+
+	.faq {
+		display: grid;
+		grid-template-columns: 4fr 7fr;
+		gap: var(--head-gap) var(--gap-l);
+	}
+
+	// the lines are the row's, not the answer's: the answer's height is animated
+	.row {
+		border-top: 1px solid var(--line);
+
+		&:last-child {
+			border-bottom: 1px solid var(--line);
+		}
+	}
+
+	details {
+		overflow: hidden;
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		padding: 1.25rem 0;
+		cursor: pointer;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+
+		h3 {
+			font-weight: 500;
+			letter-spacing: normal;
+			line-height: 1.5;
+		}
+
+		&::after {
+			content: '+';
+			color: var(--faint);
+			font-size: 1.5em;
+			line-height: 1;
+			transition: transform 0.25s var(--ease);
+		}
+	}
+
+	// the faq-item component adds `closing` while the answer is still open but going
+	details[open]:not(.closing) summary::after {
+		transform: rotate(45deg);
+	}
+
+	p {
+		padding: 0 2.5rem 1.5rem 0;
+		color: var(--muted);
+	}
+
+	.live .row {
+		--up: clamp(0, (var(--p) - var(--i) * 0.09) / 0.45, 1);
+
+		opacity: var(--up);
+		transform: translateY(calc((1 - var(--up)) * 2.25rem));
+	}
+
+	@include media.media-down(lg) {
+		.faq {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

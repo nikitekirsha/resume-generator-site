@@ -1,0 +1,76 @@
+---
+// four short facts in a row under the first screen, each with an icon; they come up as a wave
+import { facts } from '@/data/content'
+import Container from '@/components/ui/Container.astro'
+import Icon from '@/components/ui/Icon.astro'
+import Section from '@/components/ui/Section.astro'
+---
+
+<Section>
+	<Container class="facts" data-nemesia="scene" data-option-to="start 50%">
+		{facts.map((fact, index) => (
+			<div class="fact" style={`--i:${index}`}>
+				<Icon class="mark" name={fact.icon} />
+				<h2 class="title">{fact.title}</h2>
+				<p class="text">{fact.text}</p>
+			</div>
+		))}
+	</Container>
+</Section>
+
+<style lang="scss">
+	@use '../../styles/mixins/media' as media;
+
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 2rem;
+	}
+
+	.fact {
+		--icon-size: 1.5rem;
+	}
+
+	.mark {
+		margin-bottom: 1rem;
+		color: var(--accent-hi);
+	}
+
+	.title {
+		margin-bottom: 0.5rem;
+		font-size: var(--t-heading);
+		letter-spacing: -0.015em;
+		line-height: 1.3;
+	}
+
+	.text {
+		color: var(--muted);
+		font-size: var(--t-small);
+	}
+
+	.live {
+		// each next fact starts later and from lower, so the row straightens out like a wave
+		.fact {
+			--up: clamp(0, (var(--p) - var(--i) * 0.12) / 0.55, 1);
+
+			opacity: var(--up);
+			transform: translateY(calc((1 - var(--up)) * (3.125rem + var(--i) * 1.625rem)));
+		}
+
+		.mark {
+			transform: rotate(calc((1 - var(--up)) * -90deg)) scale(calc(0.4 + var(--up) * 0.6));
+		}
+	}
+
+	@include media.media-down(lg) {
+		.facts {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+
+	@include media.media-down(md) {
+		.facts {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

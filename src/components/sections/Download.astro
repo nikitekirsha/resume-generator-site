@@ -1,0 +1,173 @@
+---
+// one card per system with a direct link to the latest release's file. The cards stand up from lying flat as
+// they scroll in, the visitor's own system first
+import { RELEASES_URL } from '@/config'
+import { megabytes, release } from '@/data/release'
+import { SYSTEM_NAMES } from '@/scripts/shared/lib/system'
+import Button from '@/components/ui/Button.astro'
+import Card from '@/components/ui/Card.astro'
+import Container from '@/components/ui/Container.astro'
+import Icon from '@/components/ui/Icon.astro'
+import Lead from '@/components/ui/Lead.astro'
+import Section from '@/components/ui/Section.astro'
+import SectionHead from '@/components/ui/SectionHead.astro'
+
+const { assets } = release
+const systems = [
+	{ id: 'mac', needs: 'macOS 12 or later, Apple silicon and Intel', label: 'Download .dmg', file: assets.mac },
+	{ id: 'win', needs: 'Windows 10 or later', label: 'Download installer', file: assets.winSetup },
+	{ id: 'linux', needs: 'x86_64, AppImage', label: 'Download AppImage', file: assets.linux }
+] as const
+---
+
+<Section id="download">
+	<Container>
+		<SectionHead>
+			<h2>Get version {release.version}</h2>
+			<Lead>Free for every system. The app updates itself when a new version is out.</Lead>
+		</SectionHead>
+		<div class="systems" data-nemesia="scene" data-option-to="start 45%">
+			<div class="cards" data-nemesia="downloads">
+				{systems.map((system, index) => (
+					<Card class="system" data-ref="card" data-system={system.id} style={`--i:${index}`}>
+						<Icon class="logo" name={system.id} />
+						<h3 class="name">
+							{SYSTEM_NAMES[system.id]} <span class="tag">Your system</span>
+						</h3>
+						<p class="needs">{system.needs}</p>
+						<Button class="get" href={system.file.url} data-ref="download">
+							{system.label}
+						</Button>
+						<small class="size">
+							{megabytes(system.file.size)}
+							{system.id === 'win' && (
+								<Fragment>
+									· or a <a href={assets.winPortable.url}>portable .zip</a>
+								</Fragment>
+							)}
+						</small>
+					</Card>
+				))}
+			</div>
+		</div>
+		<p class="note">
+			Checksums and older versions are on the <a href={RELEASES_URL}>releases page</a>. On macOS the first launch may
+			need your OK: right-click, Open, or Open Anyway in System Settings, Privacy & Security. On Windows choose More
+			info, then Run anyway.
+		</p>
+	</Container>
+</Section>
+
+<style lang="scss">
+	@use '../../styles/functions/color' as color;
+	@use '../../styles/mixins/hover' as hover;
+	@use '../../styles/mixins/media' as media;
+
+	.systems {
+		margin-top: var(--head-gap);
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--gap);
+		perspective: 87.5rem;
+	}
+
+	.system {
+		--icon-size: 2rem;
+
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		padding: var(--pad);
+		transform-origin: 50% 100%;
+		transition: border-color 0.25s;
+
+		@include hover.hover {
+			border-color: var(--line-strong);
+		}
+
+		// the downloads component adds `you` to the card of the visitor's system
+		&.you {
+			border-color: color.alpha(var(--accent), 60%);
+			background: linear-gradient(180deg, color.alpha(var(--accent), 10%), var(--surface) 60%);
+		}
+	}
+
+	.logo {
+		margin-bottom: 0.5rem;
+	}
+
+	.name {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.tag {
+		display: none;
+		padding: 0 0.5rem;
+		border: 1px solid color.alpha(var(--accent-hi), 40%);
+		border-radius: var(--r-s);
+		color: var(--accent-hi);
+		font-weight: 500;
+		font-size: var(--t-caption);
+		letter-spacing: 0;
+		line-height: 1.25rem;
+
+		.you & {
+			display: inline-block;
+		}
+	}
+
+	.needs {
+		color: var(--muted);
+		font-size: var(--t-small);
+	}
+
+	.get {
+		margin-top: 1rem;
+	}
+
+	.size,
+	.note {
+		color: var(--faint);
+		font-size: var(--t-caption);
+
+		a {
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+	}
+
+	.size {
+		margin-top: 0.25rem;
+	}
+
+	.note {
+		margin-top: 1.5rem;
+
+		a {
+			color: var(--muted);
+		}
+	}
+
+	// a card stands up later the further it is in the row; the visitor's own card does not wait
+	.systems.live .system {
+		--up: clamp(0, (var(--p) - var(--i) * 0.14) / 0.6, 1);
+
+		opacity: clamp(0, var(--up) * 2, 1);
+		transform: translateY(calc((1 - var(--up)) * 3.75rem)) rotateX(calc((1 - var(--up)) * 50deg));
+
+		&.you {
+			--up: clamp(0, var(--p) / 0.6, 1);
+		}
+	}
+
+	@include media.media-down(lg) {
+		.cards {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

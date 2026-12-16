@@ -1,0 +1,58 @@
+---
+import { getImage } from 'astro:assets'
+import { BASE } from '@/config'
+import { hero } from '@/data/content'
+import { HERO_SIZES, SHOT_QUALITY, SHOT_WIDTHS, shotFile } from '@/data/images'
+import { DESCRIPTION, OG_IMAGE, TITLE, jsonForHtml, structuredData } from '@/data/seo'
+import Agents from '@/components/sections/Agents.astro'
+import Download from '@/components/sections/Download.astro'
+import Facts from '@/components/sections/Facts.astro'
+import Faq from '@/components/sections/Faq.astro'
+import Features from '@/components/sections/Features.astro'
+import Hero from '@/components/sections/Hero.astro'
+import Local from '@/components/sections/Local.astro'
+import OpenSource from '@/components/sections/OpenSource.astro'
+import Footer from '@/components/widgets/Footer.astro'
+import Nav from '@/components/widgets/Nav.astro'
+import Layout from '@/layouts/Layout.astro'
+
+const home = new URL(BASE, Astro.site)
+// the hero screenshot is the largest paint: preload the AVIF the <picture> will pick
+const heroImage = await getImage({
+	src: shotFile(hero.name),
+	widths: SHOT_WIDTHS,
+	sizes: HERO_SIZES,
+	format: 'avif',
+	quality: SHOT_QUALITY
+})
+---
+
+<Layout title={TITLE} description={DESCRIPTION}>
+	<Fragment slot="head">
+		<link
+			rel="preload"
+			as="image"
+			type="image/avif"
+			imagesrcset={heroImage.srcSet.attribute}
+			imagesizes={HERO_SIZES}
+			fetchpriority="high"
+		/>
+		<script
+			is:inline
+			type="application/ld+json"
+			set:html={jsonForHtml(structuredData(home, new URL(OG_IMAGE, home)))}
+		/>
+	</Fragment>
+	<Nav />
+	<main id="top">
+		<Hero />
+		<Facts />
+		<Agents />
+		<Features />
+		<Local />
+		<OpenSource />
+		<Download />
+		<Faq />
+	</main>
+	<Footer />
+</Layout>

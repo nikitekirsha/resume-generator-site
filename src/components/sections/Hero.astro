@@ -1,0 +1,329 @@
+---
+// the first screen: the promise, the download button and the editor, which arrives taken apart and settles
+// into one window. on a desktop it is a pinned scene, elsewhere it plays as it scrolls up
+import { APP_URL, PINNED_MIN_HEIGHT, rem } from '@/config'
+import { hero } from '@/data/content'
+import { HERO_MAX_WIDTH, HERO_SIZES, shotFile } from '@/data/images'
+import { release } from '@/data/release'
+import Actions from '@/components/ui/Actions.astro'
+import Button from '@/components/ui/Button.astro'
+import Container from '@/components/ui/Container.astro'
+import Icon from '@/components/ui/Icon.astro'
+import Lead from '@/components/ui/Lead.astro'
+import PinnedScene from '@/components/ui/PinnedScene.astro'
+import Shot from '@/components/ui/Shot.astro'
+
+const DESKTOP = '(width >= 64rem)'
+// where the scene is not pinned, the screenshot has a scene of its own
+const UNPINNED = `not (${DESKTOP} and (height >= ${rem(PINNED_MIN_HEIGHT)}))`
+
+const image = shotFile(hero.name)
+const share = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`
+// the parts of the editor that float, as boxes in pixels of the screenshot: `blank` is the colour left under
+// a part, `lift` how high it floats and `turn` its place in the order of settling
+const parts = [
+	{ left: 0, top: 68, right: 478, bottom: 1747, blank: '#0d0d10', lift: 0.6, turn: 0 },
+	{ left: 2322, top: 68, right: 2880, bottom: 1747, blank: '#111114', lift: 0.6, turn: 1 },
+	{ left: 544, top: 124, right: 2256, bottom: 1747, blank: '#111114', lift: 1, turn: 2 }
+].map((part) => {
+	// the box as the distances from the picture's top, right, bottom and left edges
+	const box = [
+		share(part.top, image.height),
+		share(image.width - part.right, image.width),
+		share(image.height - part.bottom, image.height),
+		share(part.left, image.width)
+	]
+	return `--box:${box.join(' ')};--blank:${part.blank};--lift:${part.lift};--turn:${part.turn}`
+})
+const copyOfHero = { ...hero, alt: '' }
+---
+
+<PinnedScene
+	class="hero"
+	media={DESKTOP}
+	style={`--ratio:${image.width / image.height};--shot-max:${rem(HERO_MAX_WIDTH)}`}
+>
+	<div class="view">
+		<Container>
+			<div class="copy" data-ref="sized" data-size="copy">
+				<h1 class="title">
+					The resume builder you hand to your <em>AI agent</em>
+				</h1>
+				<Lead class="lead">
+					A desktop app that keeps one resume and a version for every job. Claude Code, Codex or Cursor does the
+					tailoring. You approve each change right on the page.
+				</Lead>
+				<Actions class="actions">
+					<Button href="#download" primary data-nemesia="download-button">
+						<Icon name="download" />
+						<span data-ref="label">Download</span>
+					</Button>
+					<Button href={APP_URL}>
+						<Icon name="github" />
+						View on GitHub
+					</Button>
+				</Actions>
+				<p class="under">
+					Free and open source · macOS, Windows, Linux · <b>v{release.version}</b>
+				</p>
+			</div>
+			<div class="tilt" data-nemesia="scene" data-option-media={UNPINNED} data-option-to="start 18%">
+				<div class="frame">
+					<div class="glow" aria-hidden="true"></div>
+					<Shot class="window" shot={hero} sizes={HERO_SIZES} framed eager />
+					<div class="blanks" aria-hidden="true">
+						{parts.map((part) => (
+							<i class="blank" style={part} />
+						))}
+					</div>
+					<div class="parts" aria-hidden="true">
+						{parts.map((part) => (
+							<div class="part" style={part}>
+								<Shot class="cut" shot={copyOfHero} sizes={HERO_SIZES} eager />
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		</Container>
+	</div>
+</PinnedScene>
+
+<style lang="scss">
+	@use '../../styles/functions/color' as color;
+	@use '../../styles/functions/number' as number;
+
+	// the first screen's own distances grow with the screen's height, so the text is not packed
+	// on a tall screen and the screenshot still shows on a low one
+	.hero {
+		--copy-top: clamp(3rem, 9svh, 6rem);
+		--shot-gap: clamp(3rem, 8svh, 5rem);
+
+		position: relative;
+		text-align: center;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: -10rem 0 auto;
+			z-index: -1;
+			height: 56.25rem;
+			background:
+				radial-gradient(50% 50% at 50% 38%, color.alpha(var(--accent), 22%), transparent 70%),
+				radial-gradient(30% 34% at 78% 20%, rgb(60 200 170 / 7%), transparent 70%);
+			pointer-events: none;
+		}
+	}
+
+	.copy {
+		padding-top: var(--copy-top);
+	}
+
+	.title {
+		max-width: 13.5em;
+		margin-inline: auto;
+	}
+
+	.lead {
+		max-width: 40em;
+		margin: 1.5rem auto 0;
+		text-wrap: balance;
+	}
+
+	.actions {
+		margin-top: 2.5rem;
+	}
+
+	.under {
+		margin-top: 1.25rem;
+		color: var(--faint);
+		font-size: var(--t-caption);
+
+		b {
+			color: var(--muted);
+			font-weight: 500;
+		}
+	}
+
+	// the screenshot sits in a perspective box so it can lean back; the glow is its own layer, so
+	// it can grow without animating a shadow. `--width` is how wide the screenshot is shown
+	.tilt {
+		--width: min(var(--shot-max), 100cqw - 2 * var(--gutter));
+
+		position: relative;
+		max-width: var(--shot-max);
+		margin: var(--shot-gap) auto 0;
+		perspective: 100rem;
+	}
+
+	.frame {
+		position: relative;
+		transform-origin: 50% 0;
+	}
+
+	.glow {
+		position: absolute;
+		inset: 0;
+		border-radius: var(--r-l);
+		box-shadow: 0 0 7.5rem -1.875rem color.alpha(var(--accent), 45%);
+	}
+
+	.window {
+		position: relative;
+		box-shadow: var(--shadow-float);
+	}
+
+	.blanks,
+	.parts {
+		display: none;
+	}
+
+	// the first screen comes in once, on load, part by part in `--order`
+	@media (prefers-reduced-motion: no-preference) {
+		.copy > *,
+		.tilt {
+			animation: arrive 0.9s var(--ease) both;
+			animation-delay: calc(var(--order, 0) * 70ms);
+		}
+
+		.lead {
+			--order: 1;
+		}
+
+		.actions {
+			--order: 2;
+		}
+
+		.under {
+			--order: 3;
+		}
+
+		.tilt {
+			--order: 4;
+		}
+
+		@keyframes arrive {
+			from {
+				opacity: 0;
+				translate: 0 1.5rem;
+			}
+		}
+	}
+
+	// the editor taken apart. a part is the same picture cut to its `--box` and lifted off the
+	// window, and under it the window is blank. `--up` is how far the part still is from its
+	// place: the parts settle in turn, and a blank goes once its part is in
+	:is(.hero, .tilt).live {
+		.frame {
+			transform-style: preserve-3d;
+		}
+
+		:is(.blanks, .parts) {
+			display: block;
+			position: absolute;
+			inset: 1px;
+		}
+	}
+
+	.blanks {
+		overflow: hidden;
+		border-radius: calc(var(--r-l) - 1px);
+	}
+
+	.parts {
+		transform-style: preserve-3d;
+		pointer-events: none;
+	}
+
+	.blank,
+	.part {
+		--in: clamp(0, (var(--p) - 0.4 - var(--turn) * 0.08) / 0.32, 1);
+		--up: calc(1 - #{number.smooth(var(--in))});
+	}
+
+	.blank {
+		position: absolute;
+		inset: var(--box);
+		background: var(--blank);
+		box-shadow: 0 0 calc(var(--up) * var(--width) * 0.035) rgb(0 0 0 / 55%);
+		opacity: clamp(0, var(--up) * 40, 1);
+	}
+
+	.part {
+		position: absolute;
+		inset: 0;
+		transform: translateZ(calc(var(--up) * var(--lift) * var(--width) * 0.075));
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: var(--box);
+			border-radius: calc(var(--up) * 0.5rem);
+			box-shadow:
+				0 0 0 1px rgb(255 255 255 / 10%),
+				0 calc(var(--up) * var(--width) * 0.028) calc(var(--up) * var(--width) * 0.055) rgb(0 0 0 / 55%);
+			opacity: clamp(0, var(--up) * 4, 1);
+		}
+	}
+
+	.cut {
+		clip-path: inset(var(--box) round calc(var(--up) * 0.5rem));
+	}
+
+	// not pinned: the screenshot leans back below the fold and comes flat as it scrolls up
+	.tilt.live .frame {
+		transform: translateY(calc((1 - var(--p)) * 2.5rem)) rotateX(calc((1 - var(--p)) * 14deg))
+			scale(calc(0.94 + var(--p) * 0.06));
+	}
+
+	// pinned
+	// --landed  how wide the screenshot is once it has landed in the middle of the screen
+	// --middle  the free room above and under it there
+	// --drop    how far it rises to get there (`--copy` is the text's height, measured by the scene)
+	// --pace    the scene is this many times longer than the rise, and the screenshot rises along a
+	//           curve of the same power (`--land`), so it ends at the speed of the scroll and keeps
+	//           moving with the page when the scene lets go
+	// the room under the landed screenshot is given back, so what follows keeps the usual distance
+	.hero.live {
+		--pace: 1.6;
+		--landed: min(var(--shot-max), 100cqw - 2 * var(--gutter), (100svh - var(--nav) - 6rem) * var(--ratio));
+		--middle: calc((100svh - var(--nav) - var(--landed) / var(--ratio)) / 2);
+		--drop: max(0px, var(--copy, 30rem) + var(--shot-gap) - var(--middle));
+
+		height: calc(100svh - var(--nav) + var(--pace) * var(--drop));
+		margin-bottom: calc(-1 * var(--middle));
+
+		.view {
+			height: 100%;
+			overflow: clip;
+		}
+
+		.copy {
+			--leave: clamp(0, var(--p) / 0.45, 1);
+
+			opacity: calc(1 - var(--leave));
+			transform: translateY(calc(var(--leave) * -5rem)) scale(calc(1 - var(--leave) * 0.06));
+		}
+
+		.tilt {
+			--land: pow(var(--p), var(--pace));
+			--width: var(--landed);
+
+			width: var(--width);
+			transform: translateY(calc(var(--land) * -1 * var(--drop)));
+		}
+
+		// the screenshot comes flat and to its full size a little before it lands, slowing down as
+		// it does
+		.frame {
+			--way: clamp(0, var(--p) / 0.9, 1);
+			--flat: #{number.smooth(var(--way))};
+
+			transform: rotateX(calc((1 - var(--flat)) * 32deg)) scale(calc(0.8 + var(--flat) * 0.2));
+		}
+
+		.glow {
+			opacity: calc(0.2 + var(--p) * 0.8);
+		}
+	}
+</style>

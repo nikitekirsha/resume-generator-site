@@ -1,0 +1,232 @@
+---
+// local first: what the data is and where it lives, beside a sample resume file. As the block scrolls up,
+// the file slides in, its lines are written one by one, and two earlier saved states come out from behind it
+import { localPoints } from '@/data/content'
+import Container from '@/components/ui/Container.astro'
+import Icon from '@/components/ui/Icon.astro'
+import Section from '@/components/ui/Section.astro'
+
+const k = (text: string) => `<span class="key">"${text}"</span>`
+const v = (text: string) => `<span class="value">"${text}"</span>`
+// the sample file, line by line: the indent in steps and the highlighted text
+const lines: [number, string][] = [
+	[0, '{'],
+	[1, `${k('name')}: ${v('Product designer')},`],
+	[1, `${k('languages')}: { ${k('primary')}: ${v('en')}, ${k('others')}: [${v('de')}] },`],
+	[1, `${k('header')}: { ${k('name')}: { ${k('en')}: ${v('Maya Lindqvist')} } },`],
+	[1, `${k('sections')}: [ … ],`],
+	[1, `${k('versions')}: [`],
+	[2, `{ ${k('name')}: ${v('Senior · fintech')} },`],
+	[2, `{ ${k('name')}: ${v('Lead · health')} }`],
+	[1, ']'],
+	[0, '}']
+]
+const earlier = ['saved 3 days ago', 'saved yesterday, 18:40']
+---
+
+<Section>
+	<Container>
+		<div class="local" data-nemesia="scene" data-option-from="start 92%" data-option-to="start 16%">
+			<div class="backdrop" aria-hidden="true"></div>
+			<h2 class="heading">
+				Your resume is a file on <em>your</em> computer
+			</h2>
+			<div class="sheets" aria-hidden="true">
+				{earlier.map((label, index) => (
+					<div class="sheet" style={`--behind:${earlier.length - index}`}>
+						{label}
+					</div>
+				))}
+				<div class="file">
+					<div class="name">
+						<span>product-designer.json</span>
+						<span>14 KB</span>
+					</div>
+					{lines.map(([indent, html], index) => (
+						<div class="line" style={`--line:${index};--indent:${indent}`} set:html={html} />
+					))}
+				</div>
+			</div>
+			<ul class="points" data-nemesia="scene" data-option-to="start 62%">
+				{localPoints.map((point, index) => (
+					<li class="point" style={`--i:${index}`}>
+						<Icon class="mark" name={point.icon} />
+						<span>
+							<b>{point.title}</b>
+							{point.text}
+						</span>
+					</li>
+				))}
+			</ul>
+		</div>
+	</Container>
+</Section>
+
+<style lang="scss">
+	@use '../../styles/mixins/media' as media;
+
+	// the file stands beside the text; on a phone it comes right after the heading
+	.local {
+		position: relative;
+		isolation: isolate;
+		padding: var(--pad-l);
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2rem var(--gap-l);
+		grid-template-areas: 'head file' 'points file';
+	}
+
+	// the border and background are their own layer, so they can fade in
+	.backdrop {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border: 1px solid var(--line);
+		border-radius: var(--r-xl);
+		background: var(--panel);
+	}
+
+	.heading {
+		grid-area: head;
+		align-self: end;
+	}
+
+	.points {
+		grid-area: points;
+		display: grid;
+		gap: 1.25rem;
+		align-content: start;
+	}
+
+	.point {
+		--icon-size: 1.25rem;
+
+		display: grid;
+		grid-template-columns: 1.25rem 1fr;
+		gap: 0.75rem;
+		color: var(--muted);
+		font-size: var(--t-small);
+
+		b {
+			display: block;
+			color: var(--text);
+			font-weight: 500;
+		}
+	}
+
+	.mark {
+		margin-top: 2px;
+		color: var(--accent-hi);
+	}
+
+	// the file with two earlier saved states behind it: `--fan` brings them out, and `--behind` is
+	// how far behind the file a state lies
+	.sheets {
+		--fan: 1;
+
+		grid-area: file;
+		align-self: center;
+		position: relative;
+		margin-top: 2.5rem;
+		font-family: var(--mono);
+		font-size: var(--t-code);
+		line-height: 1.75;
+		color: var(--ink);
+	}
+
+	.file,
+	.sheet {
+		border-radius: var(--r-m);
+		transform-origin: 50% 100%;
+	}
+
+	.file {
+		position: relative;
+		background: var(--paper);
+		padding: var(--pad);
+		box-shadow: var(--shadow-inner);
+		transform: rotate(-1.2deg);
+	}
+
+	.sheet {
+		position: absolute;
+		inset: 0;
+		padding: 0.375rem var(--pad);
+		color: #6f6e68;
+		background: color-mix(in srgb, var(--paper), #000 calc(var(--behind) * 9%));
+		transform: translateY(calc(var(--fan) * var(--behind) * -1.75rem))
+			rotate(calc(-1.2deg + var(--fan) * var(--behind) * 1.6deg)) scale(calc(1 - var(--behind) * 0.035));
+	}
+
+	.name {
+		display: flex;
+		justify-content: space-between;
+		color: #8a8a93;
+		border-bottom: 1px solid #e2e0d8;
+		padding-bottom: 0.75rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.line {
+		padding-left: calc(var(--indent) * 2ch);
+
+		:global(.key) {
+			color: var(--accent);
+		}
+
+		:global(.value) {
+			color: #1f7a5a;
+		}
+	}
+
+	// `--arrive` is the panel coming in, `--come` the file sliding to its place, `--write` a line
+	// of the file being written
+	.local.live {
+		--arrive: clamp(0, var(--p) / 0.4, 1);
+
+		transform: scale(calc(0.94 + var(--arrive) * 0.06));
+
+		.backdrop {
+			opacity: var(--arrive);
+		}
+
+		.heading {
+			opacity: var(--arrive);
+			transform: translateY(calc((1 - var(--arrive)) * 2.5rem));
+		}
+
+		.sheets {
+			--come: clamp(0, (var(--p) - 0.05) / 0.45, 1);
+			--fan: clamp(0, (var(--p) - 0.62) / 0.38, 1);
+
+			opacity: clamp(0, var(--come) * 2, 1);
+			transform: translate(calc((1 - var(--come)) * 5.625rem), calc((1 - var(--come)) * 4.375rem))
+				rotate(calc((1 - var(--come)) * 9deg));
+		}
+
+		.line {
+			--write: clamp(0, (var(--p) - 0.28 - var(--line) * 0.035) / 0.07, 1);
+
+			opacity: var(--write);
+			transform: translateX(calc((1 - var(--write)) * -0.875rem));
+		}
+	}
+
+	.points.live .point {
+		--up: clamp(0, (var(--p) - var(--i) * 0.2) / 0.5, 1);
+
+		opacity: var(--up);
+		transform: translateX(calc((1 - var(--up)) * -1.75rem));
+	}
+
+	@include media.media-down(md) {
+		.local {
+			grid-template-columns: 1fr;
+			grid-template-areas: 'head' 'file' 'points';
+		}
+
+		.sheets {
+			margin-top: 3rem;
+		}
+	}
+</style>

@@ -1,0 +1,103 @@
+---
+// the bar at the top: the name, links to the sections and a download button
+import { Image } from 'astro:assets'
+import icon from '@/assets/icon.png'
+import { APP_URL } from '@/config'
+import Button from '@/components/ui/Button.astro'
+import Container from '@/components/ui/Container.astro'
+
+interface Props {
+	// the address of the home page, for pages other than it. Empty on the home page
+	home?: string
+}
+
+const { home = '' } = Astro.props
+const links = [
+	{ href: `${home}#agents`, label: 'AI agents' },
+	{ href: `${home}#features`, label: 'Features' },
+	{ href: `${home}#download`, label: 'Download' },
+	{ href: `${home}#faq`, label: 'FAQ' },
+	{ href: APP_URL, label: 'GitHub' }
+]
+---
+
+<header class="nav" data-nemesia="nav">
+	<Container class="bar">
+		<a class="brand" href={home || '#top'}>
+			<Image src={icon} alt="" width={28} height={28} densities={[1, 2]} loading="eager" />
+			Resume Generator
+		</a>
+		<nav class="links" aria-label="Sections">
+			{links.map((link) => (
+				<a href={link.href}>{link.label}</a>
+			))}
+		</nav>
+		<Button class="download" href={`${home}#download`} primary small>
+			Download
+		</Button>
+	</Container>
+</header>
+
+<style lang="scss">
+	@use '../../styles/functions/color' as color;
+	@use '../../styles/mixins/hover' as hover;
+	@use '../../styles/mixins/media' as media;
+
+	.nav {
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		border-bottom: 1px solid transparent;
+		background: color.alpha(var(--bg), 72%);
+
+		// Safari before 18 knows the blur only with the prefix
+		backdrop-filter: blur(0.875rem);
+		transition: border-color 0.3s;
+
+		// the nav component adds `stuck` once the page is scrolled
+		&.stuck {
+			border-color: var(--line);
+		}
+	}
+
+	.bar {
+		display: flex;
+		align-items: center;
+		gap: 2rem;
+		height: var(--nav);
+	}
+
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		font-weight: 700;
+		letter-spacing: -0.01em;
+	}
+
+	.links {
+		display: flex;
+		gap: 1.5rem;
+		margin-left: auto;
+		color: var(--muted);
+		font-size: var(--t-small);
+
+		a {
+			transition: color 0.2s;
+
+			@include hover.hover {
+				color: var(--text);
+			}
+		}
+	}
+
+	@include media.media-down(lg) {
+		.links {
+			display: none;
+		}
+
+		.download {
+			margin-left: auto;
+		}
+	}
+</style>

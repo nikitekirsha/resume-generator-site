@@ -1,0 +1,166 @@
+---
+// the agent server's switch as it looks in the app's settings, drawn in markup. A parent that plays a step
+// gives its `--clock` (0 to 1 over the step) and the switch flips on the way; without it the switch is on
+import Card from '@/components/ui/Card.astro'
+---
+
+<Card class="server" raised aria-hidden="true">
+	<span class="caption crumb">
+		Settings <i>›</i> Agents
+	</span>
+	<div class="switch">
+		<div>
+			<b>Run the local agent server</b>
+			<span class="caption">Listens on 127.0.0.1 only. Off by default. Nothing is sent to the internet.</span>
+		</div>
+		<span class="toggle">
+			<i></i>
+		</span>
+	</div>
+	<div class="state">
+		<i></i>
+		<span class="caption off">Agent server is off</span>
+		<span class="caption on">Agent server is on</span>
+	</div>
+	<span class="caption">When an agent wants to edit</span>
+	<div class="choice picked">
+		<i></i>
+		<div>
+			<b>Ask first</b>
+			<span class="caption">Edits arrive as a proposal. You accept or reject each change.</span>
+		</div>
+	</div>
+	<div class="choice">
+		<i></i>
+		<div>
+			<b>Auto-apply</b>
+			<span class="caption">Edits are applied at once. Each batch is one undo step.</span>
+		</div>
+	</div>
+</Card>
+
+<style lang="scss">
+	@use '../../styles/functions/color' as color;
+	@use '../../styles/mixins/media' as media;
+
+	// `--flip` is how far the switch is on, 0 to 1
+	.server {
+		--flip: clamp(0, (var(--clock, 1) - 0.22) / 0.16, 1);
+
+		display: grid;
+		gap: 1rem;
+		padding: var(--pad);
+		font-size: var(--t-small);
+	}
+
+	b {
+		display: block;
+		color: var(--text);
+		font-weight: 500;
+	}
+
+	.caption {
+		display: block;
+		color: var(--muted);
+		font-size: var(--t-caption);
+	}
+
+	.crumb i {
+		margin-inline: 0.25rem;
+		color: var(--faint);
+		font-style: normal;
+	}
+
+	.switch {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		padding: 1rem 0;
+		border-block: 1px solid var(--line);
+	}
+
+	.switch .caption,
+	.choice .caption {
+		margin-top: 0.25rem;
+	}
+
+	.toggle {
+		flex: none;
+		width: 2.625rem;
+		height: 1.5rem;
+		padding: 3px;
+		border-radius: 0.75rem;
+		background: color-mix(in srgb, var(--accent) calc(var(--flip) * 100%), #3a3a44);
+
+		i {
+			display: block;
+			width: 1.125rem;
+			height: 1.125rem;
+			border-radius: 50%;
+			background: #fff;
+			transform: translateX(calc(var(--flip) * 1.125rem));
+		}
+	}
+
+	// the two lines share one place: one goes as the other comes
+	.state {
+		display: grid;
+		grid-template-columns: 0.5rem 1fr;
+		align-items: center;
+		gap: 0.75rem;
+
+		i {
+			width: 0.5rem;
+			height: 0.5rem;
+			border-radius: 50%;
+			background: color-mix(in srgb, var(--ok) calc(var(--flip) * 100%), #5a5a66);
+			box-shadow: 0 0 0 calc(var(--flip) * 0.25rem) color.alpha(var(--ok), 18%);
+		}
+
+		.caption {
+			grid-area: 1 / 2;
+		}
+	}
+
+	.off {
+		opacity: calc(1 - var(--flip));
+	}
+
+	.on {
+		color: var(--ok-hi);
+		opacity: var(--flip);
+	}
+
+	.choice {
+		display: grid;
+		grid-template-columns: 1.125rem 1fr;
+		gap: 0.75rem;
+
+		i {
+			width: 1.125rem;
+			height: 1.125rem;
+			margin-top: 2px;
+			border: 1.5px solid var(--faint);
+			border-radius: 50%;
+		}
+	}
+
+	.picked i {
+		border: 0;
+		background: var(--accent) center / 0.6875rem no-repeat
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+	}
+
+	// a phone has no room for the choice that is not picked
+	@include media.media-down(md) {
+		.server {
+			gap: 0.75rem;
+			padding: 1.25rem;
+		}
+
+		.choice:not(.picked) {
+			display: none;
+		}
+	}
+</style>

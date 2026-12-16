@@ -1,0 +1,89 @@
+---
+// what you might ask an agent, as messages, and the app's answer. A parent that plays a step gives its
+// `--clock` (0 to 1 over the step) and the messages are sent one by one; without it they are all there
+import { agentAsks, agentReply } from '@/data/content'
+import Card from '@/components/ui/Card.astro'
+import Icon from '@/components/ui/Icon.astro'
+---
+
+<Card class="chat" raised>
+	<span class="client">Claude Code</span>
+	<ul class="asks">
+		{agentAsks.map((ask, index) => (
+			<li class="message ask" style={`--i:${index}`}>
+				{ask}
+			</li>
+		))}
+	</ul>
+	<p class="message reply" style={`--i:${agentAsks.length}`}>
+		<Icon class="mark" name="spark" />
+		{agentReply}
+	</p>
+</Card>
+
+<style lang="scss">
+	@use '../../styles/functions/color' as color;
+	@use '../../styles/mixins/media' as media;
+
+	.chat {
+		--icon-size: 1.125rem;
+
+		display: grid;
+		gap: 1rem;
+		padding: var(--pad);
+		font-size: var(--t-small);
+	}
+
+	.client {
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--line);
+		color: var(--muted);
+		font-size: var(--t-caption);
+	}
+
+	.asks {
+		display: grid;
+		justify-items: end;
+		gap: 0.5rem;
+	}
+
+	// `--sent` is how far a message is on its way in; each next one leaves later
+	.message {
+		--sent: clamp(0, (var(--clock, 9) + 0.08 - var(--i) * 0.14) / 0.12, 1);
+
+		padding: 0.5rem 1rem;
+		opacity: var(--sent);
+		transform: translateY(calc((1 - var(--sent)) * 1.75rem)) scale(calc(0.8 + var(--sent) * 0.2));
+	}
+
+	.ask {
+		border: 1px solid color.alpha(var(--accent-hi), 30%);
+		border-radius: var(--r-l) var(--r-l) 0.25rem;
+		background: color.alpha(var(--accent), 22%);
+		color: #e6e4ff;
+		transform-origin: 100% 100%;
+	}
+
+	.reply {
+		display: flex;
+		align-items: center;
+		justify-self: start;
+		gap: 0.5rem;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--r-l) var(--r-l) var(--r-l) 0.25rem;
+		background: var(--surface-2);
+		color: var(--text);
+		transform-origin: 0 100%;
+	}
+
+	.mark {
+		color: var(--accent-hi);
+	}
+
+	@include media.media-down(md) {
+		.chat {
+			gap: 0.75rem;
+			padding: 1.25rem;
+		}
+	}
+</style>

@@ -1,0 +1,244 @@
+---
+// the features as one row of cards. with motion the row is a pinned scene that travels sideways, and on a
+// desktop the small cards end it: they grow and dissolve while the next section comes up
+import { features, moreFeatures } from '@/data/content'
+import Card from '@/components/ui/Card.astro'
+import Container from '@/components/ui/Container.astro'
+import PinnedScene from '@/components/ui/PinnedScene.astro'
+import Section from '@/components/ui/Section.astro'
+import SectionHead from '@/components/ui/SectionHead.astro'
+import Shot from '@/components/ui/Shot.astro'
+---
+
+<Section id="features">
+	<Container>
+		<SectionHead>
+			<h2>
+				Everything between a blank page and a sent <em>application</em>
+			</h2>
+		</SectionHead>
+	</Container>
+	<PinnedScene class="rail" centered style={`--large:${features.length};--small:${moreFeatures.length}`}>
+		<Container>
+			<div class="track">
+				{features.map((feature) => (
+					<article class="feature">
+						<div class="text">
+							<h3>{feature.title}</h3>
+							<p>{feature.text}</p>
+						</div>
+						<Shot class="window" shot={feature.shot} sizes="(max-width: 1023px) calc(100vw - 96px), 560px" framed />
+					</article>
+				))}
+				{moreFeatures.map((card, index) => (
+					<Card as="article" class="more" style={`--i:${index}`}>
+						<Shot class="picture" shot={card.shot} sizes="(max-width: 1023px) calc(100vw - 48px), 362px" />
+						<div class="text">
+							<h3>{card.title}</h3>
+							<p>{card.text}</p>
+						</div>
+					</Card>
+				))}
+			</div>
+			<div class="meter" aria-hidden="true">
+				<span></span>
+			</div>
+		</Container>
+	</PinnedScene>
+</Section>
+
+<style lang="scss">
+	@use '../../styles/functions/number' as number;
+	@use '../../styles/mixins/media' as media;
+
+	// plain layout: the large cards one under another, the small ones in a row
+	.track {
+		display: grid;
+		grid-template-columns: repeat(var(--small), 1fr);
+		gap: var(--gap);
+	}
+
+	.feature {
+		display: grid;
+		grid-template-columns: 4fr 7fr;
+		grid-column: 1 / -1;
+		align-items: center;
+		gap: var(--pad-l);
+		overflow: hidden;
+		padding: var(--pad-l);
+		border: 1px solid var(--line);
+		border-radius: var(--r-xl);
+		background: var(--panel);
+
+		h3 {
+			font-size: var(--t-subtitle);
+			letter-spacing: -0.02em;
+			line-height: 1.15;
+		}
+
+		p {
+			margin-top: 1rem;
+			color: var(--muted);
+		}
+	}
+
+	.window {
+		box-shadow: var(--shadow-inner);
+	}
+
+	.picture {
+		border-bottom: 1px solid var(--line);
+		background: #0f0f13;
+	}
+
+	.more {
+		.text {
+			padding: var(--pad);
+		}
+
+		p {
+			margin-top: 0.5rem;
+			color: var(--muted);
+			font-size: var(--t-small);
+		}
+	}
+
+	.meter {
+		display: none;
+	}
+
+	// the pinned scene. the row moves left exactly as far as the page has scrolled, so nothing in
+	// it waits for the scroll. a length divided by a length is written as the tangent of their angle
+	// --view      the width of the row's place
+	// --wide      the width of a large card, --narrow of a small one
+	// --lead      more room between the large cards and the small ones
+	// --row       the length of the row without that room
+	// --travel    how far the row goes for its last card to reach the right edge
+	// --ending    more scroll after the row has stopped, for the scene's ending on a desktop
+	// --scrolled  how far the page has scrolled through the scene, --gone how far the row has gone
+	// --go        the row's way, 0 to 1
+	.rail.live {
+		--view: min(var(--wrap), 100cqw - 2 * var(--gutter));
+		--wide: min(62.5rem, var(--view) * 0.9);
+		--narrow: clamp(18.125rem, var(--view) * 0.56, 26.25rem);
+		--lead: 0px;
+		--row: calc(
+			var(--large) * var(--wide) + var(--small) * var(--narrow) + (var(--large) + var(--small) - 1) * var(--gap)
+		);
+		--travel: calc(var(--row) + var(--lead) - var(--view));
+		--ending: 0px;
+		--scrolled: calc(var(--p) * (var(--travel) + var(--ending)));
+		--gone: min(var(--scrolled), var(--travel));
+		--go: #{number.ratio(var(--gone), var(--travel))};
+
+		height: calc(100svh - var(--nav) + var(--travel) + var(--ending));
+
+		.track {
+			display: flex;
+			align-items: stretch;
+			width: max-content;
+			transform: translateX(calc(-1 * var(--gone)));
+			will-change: transform;
+		}
+
+		.feature {
+			flex: none;
+			width: var(--wide);
+		}
+
+		.more {
+			flex: none;
+			align-self: center;
+			width: var(--narrow);
+		}
+
+		.feature + .more {
+			margin-left: var(--lead);
+		}
+
+		.meter {
+			display: block;
+			height: 2px;
+			margin-top: 2rem;
+			border-radius: 1px;
+			background: var(--line);
+
+			span {
+				display: block;
+				height: 100%;
+				border-radius: inherit;
+				background: var(--accent);
+				transform: scaleX(var(--go));
+				transform-origin: 0 50%;
+			}
+		}
+	}
+
+	// on a desktop the small cards fill the row's place when it stops, and the scene goes on
+	// --z      the way through the ending, 0 to 1, and --e the same, slow at first and then fast
+	// --grow   how much the middle card gains: it ends about as wide as the screen. the cards
+	//          beside it gain a quarter less and move apart by what the cards have gained and a
+	//          little more, so the gaps between them only get wider
+	// --fade   the cards are solid until they are large and then dissolve together
+	// --enter  what follows shows from under the screen only as they are gone
+	@include media.media-up(lg) {
+		.rail.live {
+			--narrow: calc((var(--view) - (var(--small) - 1) * var(--gap)) / var(--small));
+			--lead: 4.5rem;
+			--ending: 90svh;
+			--enter: 16svh;
+			--overlap: calc(var(--section) + var(--enter));
+			--z: clamp(0, #{number.ratio(calc(var(--scrolled) - var(--travel)), var(--ending))}, 1);
+			--e: calc(var(--z) * var(--z));
+			--grow: calc(#{number.ratio(100cqw, var(--narrow))} * 0.75 - 1);
+			--fade: clamp(0, (var(--z) - 0.62) / 0.32, 1);
+
+			// `--side` is a card's place counted from the middle one: -1, 0 and 1 for three cards
+			.more {
+				--side: calc(var(--i) - (var(--small) - 1) / 2);
+				--mine: calc(var(--grow) * (1 - 0.25 * min(1, #{number.magnitude(var(--side))})));
+
+				opacity: calc(1 - var(--fade));
+				transform: translateX(calc(var(--side) * var(--e) * var(--narrow) * (var(--grow) * 0.875 + 0.06)))
+					scale(calc(1 + var(--e) * var(--mine)));
+			}
+
+			// the line under the row has shown the row's way: it goes as soon as it is full
+			.meter {
+				opacity: calc(1 - clamp(0, var(--z) / 0.05, 1));
+			}
+
+			// the last large card is gone before the row stops, so nothing stands against the small ones
+			.feature:has(+ .more) {
+				opacity: calc(1 - clamp(0, (var(--go) - 0.9) / 0.08, 1));
+			}
+		}
+	}
+
+	@include media.media-down(lg) {
+		.track {
+			grid-template-columns: 1fr;
+		}
+
+		.feature {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+
+		.rail.live .feature {
+			align-content: start;
+		}
+	}
+
+	// one large card nearly fills a phone's screen
+	@include media.media-down(md) {
+		.rail.live {
+			--wide: calc(var(--view) * 0.94);
+			--narrow: 18.125rem;
+
+			.meter {
+				margin-top: 1.5rem;
+			}
+		}
+	}
+</style>

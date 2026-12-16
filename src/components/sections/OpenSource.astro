@@ -1,0 +1,120 @@
+---
+// the license and the code, with the star count once it is worth showing. What the app is built with starts
+// scattered and gathers into a row as the block scrolls up
+import { APP_URL, STAR_THRESHOLD, rem } from '@/config'
+import { stack } from '@/data/content'
+import { release } from '@/data/release'
+import Actions from '@/components/ui/Actions.astro'
+import Button from '@/components/ui/Button.astro'
+import Container from '@/components/ui/Container.astro'
+import Icon from '@/components/ui/Icon.astro'
+import Lead from '@/components/ui/Lead.astro'
+import Section from '@/components/ui/Section.astro'
+import SectionHead from '@/components/ui/SectionHead.astro'
+
+const stars =
+	release.stars >= STAR_THRESHOLD
+		? new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(release.stars)
+		: null
+// where each tag starts before it joins the row: pixels right and down, and degrees
+const scatter = [
+	[-150, 70, -16],
+	[-60, 120, 10],
+	[20, 150, -7],
+	[90, 110, 13],
+	[170, 60, -11]
+]
+---
+
+<Section class="source">
+	<Container>
+		<SectionHead class="heading">
+			<h2>Free, MIT licensed, written in Rust</h2>
+			<Lead>
+				One native binary on GPUI. No Electron, no subscription, no telemetry. Read the code, build it yourself, send a
+				fix.
+			</Lead>
+		</SectionHead>
+		<div class="join" data-nemesia="scene" data-option-to="start 55%">
+			<Actions class="actions">
+				<Button href={APP_URL}>
+					<Icon name="github" />
+					Star on GitHub
+					{stars && (
+						<span class="stars">
+							<Icon name="star" />
+							{stars}
+						</span>
+					)}
+				</Button>
+			</Actions>
+			<ul class="stack">
+				{stack.map((item, index) => {
+					const [x = 0, y = 0, turn = 0] = scatter[index % scatter.length] ?? []
+					return <li style={`--i:${index};--x:${rem(x)};--y:${rem(y)};--turn:${turn}deg`}>{item}</li>
+				})}
+			</ul>
+		</div>
+	</Container>
+</Section>
+
+<style lang="scss">
+	.source {
+		text-align: center;
+	}
+
+	.heading {
+		margin-inline: auto;
+	}
+
+	.actions {
+		margin-top: 2rem;
+	}
+
+	.stars {
+		--icon-size: 1rem;
+
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-left: 0.25rem;
+		padding-left: 0.75rem;
+		border-left: 1px solid var(--line-strong);
+		color: var(--muted);
+	}
+
+	.stack {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+		margin-top: 2rem;
+
+		li {
+			padding: 0.25rem 0.75rem;
+			border: 1px solid var(--line);
+			border-radius: var(--r-s);
+			color: var(--muted);
+			font-size: var(--t-caption);
+			line-height: 1.25rem;
+		}
+	}
+
+	.join.live {
+		.actions {
+			--up: clamp(0, var(--p) / 0.6, 1);
+
+			opacity: var(--up);
+			transform: translateY(calc((1 - var(--up)) * 2.5rem)) scale(calc(0.9 + var(--up) * 0.1));
+		}
+
+		// `--x`, `--y` and `--turn` are where a tag starts; `--away` is how far it still is from the row
+		.stack li {
+			--away: calc(1 - clamp(0, (var(--p) - 0.15 - var(--i) * 0.04) / 0.65, 1));
+
+			opacity: calc(1 - var(--away));
+			transform: translate(calc(var(--away) * var(--x)), calc(var(--away) * var(--y)))
+				rotate(calc(var(--away) * var(--turn)));
+		}
+	}
+</style>

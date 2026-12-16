@@ -1,0 +1,170 @@
+---
+// the setup of each agent client in tabs, written for macOS: the agent-setup component puts in the
+// visitor's system. without scripts the setups stand one under another
+import { CLIENTS, programs, type IClient } from '@/data/agents'
+import { release } from '@/data/release'
+import Button from '@/components/ui/Button.astro'
+import Card from '@/components/ui/Card.astro'
+
+const bySystem = programs(release)
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+// a setup as HTML: the prompt or what the JSON is for, then the text that is copied
+function setup(client: IClient): string {
+	const note =
+		client.kind === 'command'
+			? `<span class="note" data-ref="prompt">${escape(bySystem.mac.prompt)}</span>`
+			: `<span class="note"># ${escape(client.where ?? '')}</span>\n`
+	const program = `<span class="program" data-ref="program" data-kind="${client.kind}">${escape(bySystem.mac[client.kind])}</span>`
+	return `${note}<code data-ref="code">${escape(client.before)}${program}${escape(client.after)}</code>`
+}
+---
+
+<Card class="setup" raised data-nemesia="agent-setup" data-option-programs={JSON.stringify(bySystem)}>
+	<div class="tabs" role="tablist" aria-label="Agent client">
+		{CLIENTS.map((client, index) => (
+			<button
+				class="tab"
+				type="button"
+				role="tab"
+				data-ref="tab"
+				id={`tab-${client.id}`}
+				aria-controls={`panel-${client.id}`}
+				aria-selected={index === 0 ? 'true' : 'false'}
+				tabindex={index === 0 ? 0 : -1}
+			>
+				{client.name}
+			</button>
+		))}
+	</div>
+	<div class="body">
+		<Button class="copy" small data-ref="copy">
+			Copy
+		</Button>
+		{CLIENTS.map((client) => (
+			<div
+				class="panel"
+				role="tabpanel"
+				data-ref="panel"
+				id={`panel-${client.id}`}
+				aria-labelledby={`tab-${client.id}`}
+				tabindex="0"
+			>
+				<h4 class="client">{client.name}</h4>
+				<pre class="text" set:html={setup(client)} />
+			</div>
+		))}
+	</div>
+</Card>
+
+<style lang="scss">
+	@use '../../styles/mixins/hover' as hover;
+
+	// `.js` is on the page once scripts run: only then there are tabs and a copy button, and one
+	// setup is shown at a time. without it the setups stand one under another, each with its name
+	.tabs {
+		display: none;
+		gap: 2px;
+		padding: 0.5rem 0.5rem 0;
+		border-bottom: 1px solid var(--line);
+		overflow-x: auto;
+		scrollbar-width: none;
+
+		:global(.js) & {
+			display: flex;
+		}
+	}
+
+	.tab {
+		padding: 0.5rem 0.75rem;
+		border-bottom: 2px solid transparent;
+		border-radius: var(--r-s) var(--r-s) 0 0;
+		color: var(--muted);
+		font-weight: 500;
+		font-size: var(--t-caption);
+		white-space: nowrap;
+		cursor: pointer;
+		transition: color 0.2s;
+
+		/* states */
+
+		@include hover.hover {
+			color: var(--text);
+		}
+
+		&[aria-selected='true'] {
+			border-bottom-color: var(--accent);
+			color: var(--text);
+		}
+
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	.body {
+		position: relative;
+		padding: var(--pad);
+	}
+
+	.copy {
+		position: absolute;
+		top: 1rem;
+		right: 1rem;
+		display: none;
+
+		:global(.js) & {
+			display: inline-flex;
+		}
+	}
+
+	.panel {
+		& + & {
+			margin-top: 1rem;
+
+			:global(.js) & {
+				margin-top: 0;
+			}
+		}
+
+		&:focus-visible {
+			outline-offset: 0.375rem;
+			border-radius: 0.25rem;
+		}
+	}
+
+	.client {
+		margin-bottom: 0.5rem;
+		color: var(--muted);
+		font-weight: 500;
+		font-size: var(--t-caption);
+
+		:global(.js) & {
+			display: none;
+		}
+	}
+
+	.text {
+		min-height: 8.5em;
+		margin: 0;
+		color: #d4d4de;
+		font-family: var(--mono);
+		font-size: var(--t-code);
+		line-height: 1.7;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+
+		:global(.js) & {
+			padding-right: 5rem;
+		}
+
+		:global(.note) {
+			color: var(--faint);
+			user-select: none;
+		}
+
+		:global(.program) {
+			color: var(--ok-hi);
+		}
+	}
+</style>
